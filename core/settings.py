@@ -124,10 +124,5 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
-OMDB_API_KEY = os.getenv('OMDB_API_KEY')
-
-import os
-TEMPLATES[0]['DIRS'] = [os.path.join(BASE_DIR, 'templates'), os.path.join(BASE_DIR, 'frontend')]
-STATICFILES_DIRS = [os.path.join(BASE_DIR, 'frontend')]
 STATIC_URL = '/static/'
+OMDB_API_KEY = os.getenv('OMDB_API_KEY')
