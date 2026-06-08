@@ -119,6 +119,7 @@ def search_movies(request):
     return JsonResponse({'results': movies})
 
 # Get all watchlists
+@csrf_exempt
 def get_watchlists(request):
     if not request.user.is_authenticated:
         return JsonResponse({'error': 'Authentication required'}, status=401)

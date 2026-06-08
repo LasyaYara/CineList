@@ -562,10 +562,12 @@ async function createWatchlist(){
 
         loadWatchlists();
 
-        alert('Watchlist created');
+        alert('Watchlist created successfully!');
 
     }else{
-        alert('Could not create watchlist');
+        const error = await response.json();
+        alert('Error: ' + (error.error || 'Could not create watchlist'));
+        console.error('Watchlist creation error:', error);
     }
 }
 
@@ -595,41 +597,291 @@ function renderWatchlists(){
     container.innerHTML = '';
 
     if (watchlists.length === 0) {
-        container.innerHTML = '<p style="color: #cbd5f5;">No watchlists yet. Create one to start adding movies.</p>';
+        container.innerHTML = `
+            <div style="text-align: center; padding: 40px 20px;">
+                <p style="color: #cbd5f5; font-size: 16px;">📽️ No watchlists yet</p>
+                <p style="color: #888; font-size: 14px; margin-top: 10px;">Create one above to start adding movies</p>
+            </div>
+        `;
         return;
     }
 
     watchlists.forEach(wl => {
         container.innerHTML += `
-        <div class="card">
-            <h3>${wl.name}</h3>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-                <button onclick="setActiveWatchlist(${wl.id})">View</button>
-                <button onclick="editWatchlist(${wl.id}, '${wl.name.replace(/'/g, "\\'")}')" style="background:#444;">Edit</button>
-                <button onclick="deleteWatchlist(${wl.id})" style="background:#ff4444;">Delete</button>
+        <div class="watchlist-card" data-id="${wl.id}">
+            <div class="watchlist-header">
+                <h3>${wl.name}</h3>
+                <div class="watchlist-actions">
+                    <button class="action-btn view-btn" onclick="setActiveWatchlist(${wl.id})" title="View watchlist">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="action-btn rename-btn" onclick="showRenameModal(${wl.id}, '${wl.name.replace(/'/g, "\\'")}')" title="Rename watchlist">
+                        <i class="fas fa-pen"></i>
+                    </button>
+                    <button class="action-btn delete-btn" onclick="deleteWatchlist(${wl.id})" title="Delete watchlist">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
             </div>
         </div>
         `;
     });
+
+    // Add styles for watchlist cards
+    addWatchlistStyles();
 }
 
-function editWatchlist(id, currentName){
-    const newName = prompt('Enter a new watchlist name', currentName);
-    if (!newName) return;
-    fetch(`/api/watchlists/${id}/`, {
+function addWatchlistStyles() {
+    if (document.getElementById('watchlist-styles')) return;
+    
+    const style = document.createElement('style');
+    style.id = 'watchlist-styles';
+    style.textContent = `
+        .watchlist-card {
+            background: linear-gradient(135deg, rgba(30, 40, 80, 0.6), rgba(20, 25, 50, 0.8));
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            border-radius: 12px;
+            padding: 18px;
+            margin: 12px 0;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .watchlist-card:hover {
+            background: linear-gradient(135deg, rgba(40, 50, 90, 0.8), rgba(25, 30, 60, 0.9));
+            border-color: rgba(229, 9, 20, 0.6);
+            transform: translateX(5px);
+            box-shadow: 0 8px 20px rgba(229, 9, 20, 0.2);
+        }
+        
+        .watchlist-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .watchlist-header h3 {
+            margin: 0;
+            font-size: 18px;
+            flex: 1;
+            word-break: break-word;
+        }
+        
+        .watchlist-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            color: white;
+        }
+        
+        .view-btn {
+            background: rgba(100, 150, 255, 0.3);
+            border: 1px solid rgba(100, 150, 255, 0.5);
+        }
+        
+        .view-btn:hover {
+            background: rgba(100, 150, 255, 0.6);
+            box-shadow: 0 4px 12px rgba(100, 150, 255, 0.3);
+        }
+        
+        .rename-btn {
+            background: rgba(255, 200, 100, 0.3);
+            border: 1px solid rgba(255, 200, 100, 0.5);
+        }
+        
+        .rename-btn:hover {
+            background: rgba(255, 200, 100, 0.6);
+            box-shadow: 0 4px 12px rgba(255, 200, 100, 0.3);
+        }
+        
+        .delete-btn {
+            background: rgba(255, 80, 80, 0.3);
+            border: 1px solid rgba(255, 80, 80, 0.5);
+        }
+        
+        .delete-btn:hover {
+            background: rgba(255, 80, 80, 0.7);
+            box-shadow: 0 4px 12px rgba(255, 80, 80, 0.4);
+        }
+        
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(3px);
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(25, 35, 65, 0.95));
+            border: 1px solid rgba(229, 9, 20, 0.3);
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+        
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+        
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(229, 9, 20, 0.4);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 16px;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+        
+        .modal-input:focus {
+            outline: none;
+            border-color: rgba(229, 9, 20, 0.8);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 10px rgba(229, 9, 20, 0.2);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .modal-btn-save {
+            background: linear-gradient(135deg, #e50914, #ff4444);
+            color: white;
+        }
+        
+        .modal-btn-save:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+        }
+        
+        .modal-btn-cancel {
+            background: rgba(100, 100, 100, 0.5);
+            color: #cbd5f5;
+            border: 1px solid rgba(100, 100, 100, 0.7);
+        }
+        
+        .modal-btn-cancel:hover {
+            background: rgba(100, 100, 100, 0.7);
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+/* RENAME WATCHLIST MODAL */
+
+function showRenameModal(id, currentName) {
+    let modalOverlay = document.getElementById('rename-modal');
+    if (!modalOverlay) {
+        modalOverlay = document.createElement('div');
+        modalOverlay.id = 'rename-modal';
+        modalOverlay.className = 'modal-overlay';
+        document.body.appendChild(modalOverlay);
+    }
+    
+    modalOverlay.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">Rename Watchlist</div>
+            <input 
+                type="text" 
+                id="rename-input" 
+                class="modal-input" 
+                value="${currentName}" 
+                placeholder="Enter new name"
+                onkeypress="if(event.key==='Enter') saveRename(${id})"
+            >
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="closeRenameModal()">Cancel</button>
+                <button class="modal-btn modal-btn-save" onclick="saveRename(${id})">Save</button>
+            </div>
+        </div>
+    `;
+    
+    modalOverlay.classList.add('active');
+    document.getElementById('rename-input').select();
+    document.getElementById('rename-input').focus();
+}
+
+function closeRenameModal() {
+    const modal = document.getElementById('rename-modal');
+    if (modal) modal.classList.remove('active');
+}
+
+async function saveRename(id) {
+    const newName = document.getElementById('rename-input').value.trim();
+    
+    if (!newName) {
+        alert('Watchlist name cannot be empty');
+        return;
+    }
+    
+    const response = await fetch(`/api/watchlists/${id}/`, {
         method: 'PATCH',
         credentials: 'same-origin',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ name: newName.trim() })
-    }).then(async response => {
-        if (response.ok) {
-            loadWatchlists();
-        } else {
-            const data = await response.json();
-            alert(data.error || 'Could not update watchlist');
-        }
+        body: JSON.stringify({ name: newName })
     });
+    
+    if (response.ok) {
+        closeRenameModal();
+        loadWatchlists();
+    } else {
+        const data = await response.json();
+        alert('Error: ' + (data.error || 'Could not update watchlist'));
+    }
 }
+
+// Close modal when clicking outside
+document.addEventListener('click', function(event) {
+    const modal = document.getElementById('rename-modal');
+    if (modal && event.target === modal) {
+        closeRenameModal();
+    }
+});
 
 /* ACTIVE WATCHLIST */
 
@@ -704,15 +956,20 @@ async function removeFromWatchlist(imdb_id){
 /* DELETE */
 
 async function deleteWatchlist(id){
+    if(!confirm('Are you sure? This will delete the entire watchlist and all movies in it.')) return;
 
-    if(!confirm('Delete watchlist?')) return;
-
-    await fetch(`/api/watchlists/${id}/`,{
+    const response = await fetch(`/api/watchlists/${id}/`,{
         method:'DELETE',
         credentials:'same-origin'
     });
-
-    loadWatchlists();
+    
+    if (response.ok) {
+        loadWatchlists();
+        alert('Watchlist deleted successfully!');
+    } else {
+        const data = await response.json();
+        alert('Error: ' + (data.error || 'Could not delete watchlist'));
+    }
 }
 
 /* ADD MOVIE */
