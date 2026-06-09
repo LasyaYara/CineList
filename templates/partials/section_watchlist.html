@@ -1,0 +1,619 @@
+<!-- ===================== WATCHLIST SECTION ===================== -->
+
+<style>
+/* Watchlist card */
+.watchlist-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.watchlist-page-title {
+    margin: 0;
+    font-size: 30px;
+    color: #fff;
+}
+
+.watchlist-page-subtitle {
+    margin: 6px 0 0;
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.watchlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 18px;
+}
+
+.watchlist-card {
+    background: linear-gradient(135deg, rgba(18, 24, 45, 0.95), rgba(28, 36, 64, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 18px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+.watchlist-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(229, 9, 20, 0.45);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+}
+
+.watchlist-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.watchlist-title-wrap {
+    flex: 1;
+    min-width: 0;
+}
+
+.watchlist-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.watchlist-subtext {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.watchlist-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.action-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    color: white;
+    transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.action-btn:hover {
+    transform: translateY(-1px);
+}
+
+.view-btn {
+    background: rgba(59, 130, 246, 0.22);
+    border: 1px solid rgba(96, 165, 250, 0.4);
+}
+
+.view-btn:hover {
+    background: rgba(59, 130, 246, 0.4);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+}
+
+.rename-btn {
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(251, 191, 36, 0.38);
+}
+
+.rename-btn:hover {
+    background: rgba(245, 158, 11, 0.38);
+    box-shadow: 0 6px 16px rgba(245, 158, 11, 0.22);
+}
+
+.delete-btn {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px solid rgba(248, 113, 113, 0.38);
+}
+
+.delete-btn:hover {
+    background: rgba(239, 68, 68, 0.42);
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.24);
+}
+
+.watchlist-detail-view.hidden,
+.hidden {
+    display: none;
+}
+
+.watchlist-detail-view {
+    margin-top: 8px;
+}
+
+.watchlist-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.back-btn {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(229, 9, 20, 0.35);
+}
+
+.watchlist-detail-title-wrap h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #fff;
+}
+
+.watchlist-detail-title-wrap p {
+    margin: 4px 0 0;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.watchlist-movie-list {
+    display: grid;
+    gap: 14px;
+}
+
+.watch-movie {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.watch-movie img {
+    width: 72px;
+    height: 104px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.watch-movie-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.watch-movie-title {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 17px;
+}
+
+.watch-movie-meta {
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.remove-movie-btn {
+    border: none;
+    border-radius: 10px;
+    background: #dc2626;
+    color: white;
+    padding: 10px 14px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.remove-movie-btn:hover {
+    background: #ef4444;
+}
+
+.empty-watchlists,
+.empty-movies {
+    text-align: center;
+    padding: 48px 24px;
+    border: 1px dashed rgba(255,255,255,0.12);
+    border-radius: 16px;
+    color: #cbd5e1;
+    background: rgba(255,255,255,0.03);
+}
+
+@media (max-width: 640px) {
+    .watchlist-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .watchlist-header {
+        align-items: flex-start;
+    }
+
+    .watch-movie {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .remove-movie-btn {
+        width: 100%;
+    }
+}
+
+/* ── RENAME MODAL ── */
+
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 6000;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(3px);
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-content {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.98), rgba(25, 35, 65, 0.98));
+    border: 1px solid rgba(229, 9, 20, 0.35);
+    border-radius: 16px;
+    padding: 30px;
+    width: 90%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+}
+
+.modal-header {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #fff;
+}
+
+.modal-input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid rgba(229, 9, 20, 0.4);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    color: white;
+    font-size: 16px;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modal-input:focus {
+    border-color: rgba(229, 9, 20, 0.8);
+    box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.15);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+}
+
+.modal-btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.18s, box-shadow 0.18s, background 0.18s;
+}
+
+.modal-btn-save {
+    background: linear-gradient(135deg, #e50914, #ff4444);
+    color: white;
+}
+
+.modal-btn-save:hover {
+    transform: scale(1.04);
+    box-shadow: 0 4px 15px rgba(229, 9, 20, 0.4);
+}
+
+.modal-btn-cancel {
+    background: rgba(100, 100, 100, 0.4);
+    color: #cbd5f5;
+    border: 1px solid rgba(150, 150, 150, 0.4);
+}
+
+.modal-btn-cancel:hover {
+    background: rgba(100, 100, 100, 0.65);
+}
+
+</style>
+
+<div id="watchlist" class="section">
+  <div class="watchlist-topbar">
+    <div>
+      <h1 class="watchlist-page-title">Your Watchlists</h1>
+      <p class="watchlist-page-subtitle">Create, manage, and open your saved movie lists.</p>
+    </div>
+  </div>
+
+  <div id="watchlist-list-view">
+    <div id="watchlists" class="watchlist-grid"></div>
+  </div>
+
+  <div id="watchlist-detail-view" class="watchlist-detail-view hidden">
+    <div class="watchlist-detail-header">
+      <button class="back-btn" onclick="closeWatchlistView()">← Back to watchlists</button>
+      <div class="watchlist-detail-title-wrap">
+        <h2 id="active-watchlist-name">Watchlist</h2>
+        <p id="active-watchlist-meta">Movies in this watchlist</p>
+      </div>
+    </div>
+
+    <div id="watchlist-details" class="watchlist-movie-list"></div>
+  </div>
+</div>
+<script>
+let watchlists = [];
+let activeWatchlistId = null;
+
+async function loadWatchlists() {
+    const response = await fetch('/api/watchlists/', { credentials: 'same-origin' });
+    const data = await response.json();
+
+    watchlists = data.watchlists || [];
+    renderWatchlists();
+    closeWatchlistView();
+}
+
+function renderWatchlists() {
+    const container = document.getElementById('watchlists');
+    container.innerHTML = '';
+
+    if (watchlists.length === 0) {
+        container.innerHTML = `
+            <div class="empty-watchlists">
+                <p style="font-size:18px; margin:0 0 8px;">📽️ No watchlists yet</p>
+                <p style="margin:0; color:#94a3b8;">Create one to start adding movies.</p>
+            </div>
+        `;
+        return;
+    }
+
+    watchlists.forEach(wl => {
+        container.innerHTML += `
+            <div class="watchlist-card" data-id="${wl.id}">
+                <div class="watchlist-header">
+                    <div class="watchlist-title-wrap">
+                        <h3 class="watchlist-title" title="${wl.name}">${wl.name}</h3>
+                        <div class="watchlist-subtext">Open this list to view saved movies</div>
+                    </div>
+
+                    <div class="watchlist-actions">
+                        <button class="action-btn view-btn"
+                                onclick="openWatchlistView(${wl.id}, \`${wl.name.replace(/`/g, '\\`')}\`)"
+                                title="View watchlist">
+                            <i class="fas fa-eye"></i>
+                        </button>
+
+                        <button class="action-btn rename-btn"
+                                onclick="showRenameModal(${wl.id}, \`${wl.name.replace(/`/g, '\\`')}\`)"
+                                title="Rename watchlist">
+                            <i class="fas fa-pen"></i>
+                        </button>
+
+                        <button class="action-btn delete-btn"
+                                onclick="deleteWatchlist(${wl.id})"
+                                title="Delete watchlist">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+}
+
+function openWatchlistView(id, name) {
+    activeWatchlistId = id;
+    document.getElementById('watchlist-list-view').classList.add('hidden');
+    document.getElementById('watchlist-detail-view').classList.remove('hidden');
+    document.getElementById('active-watchlist-name').textContent = name;
+    document.getElementById('active-watchlist-meta').textContent = 'Movies in this watchlist';
+    loadWatchlistMovies(id);
+}
+
+function closeWatchlistView() {
+    activeWatchlistId = null;
+    document.getElementById('watchlist-detail-view').classList.add('hidden');
+    document.getElementById('watchlist-list-view').classList.remove('hidden');
+    document.getElementById('watchlist-details').innerHTML = '';
+}
+
+async function loadWatchlistMovies(id) {
+    const response = await fetch(`/api/watchlists/${id}/movies/`, { credentials: 'same-origin' });
+    const details = document.getElementById('watchlist-details');
+
+    if (!response.ok) {
+        details.innerHTML = `<div class="empty-movies">Unable to load the watchlist.</div>`;
+        return;
+    }
+
+    const data = await response.json();
+    const movies = data.movies || [];
+    details.innerHTML = '';
+
+    if (movies.length === 0) {
+        details.innerHTML = `
+            <div class="empty-movies">
+                <p style="font-size:18px; margin:0 0 8px;">This watchlist is empty</p>
+                <p style="margin:0; color:#94a3b8;">Search and add movies to get started.</p>
+            </div>
+        `;
+        return;
+    }
+
+    movies.forEach(movie => {
+        details.innerHTML += `
+            <div class="watch-movie">
+                <img src="${movie.poster || 'https://via.placeholder.com/80?text=No+Image'}" alt="${movie.title}">
+                <div class="watch-movie-info">
+                    <h3 class="watch-movie-title">${movie.title}</h3>
+                    <div class="watch-movie-meta">
+                        ${movie.status ? `<div>Status: ${movie.status}</div>` : ''}
+                        ${movie.rating ? `<div>Rating: ${movie.rating}</div>` : ''}
+                    </div>
+                </div>
+                <button class="remove-movie-btn" onclick="removeFromWatchlist('${movie.imdb_id}')">
+                    Remove
+                </button>
+            </div>
+        `;
+    });
+}
+
+async function removeFromWatchlist(imdb_id) {
+    if (!activeWatchlistId) {
+        alert('Select a watchlist first');
+        return;
+    }
+
+    if (!confirm('Remove this movie from the watchlist?')) return;
+
+    const response = await fetch('/api/watchlists/remove-movie/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ watchlist_id: activeWatchlistId, imdb_id })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        loadWatchlistMovies(activeWatchlistId);
+    } else {
+        alert(data.error || 'Unable to remove movie');
+    }
+}
+
+async function addToWatchlist(imdb_id, title, year, poster) {
+    if (!activeWatchlistId) {
+        alert('Open a watchlist first');
+        return;
+    }
+
+    const response = await fetch('/api/watchlists/add-movie/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            imdb_id,
+            title,
+            year,
+            poster_url: poster,
+            watchlist_id: activeWatchlistId
+        })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+        loadWatchlistMovies(activeWatchlistId);
+    } else {
+        alert(data.error || 'Error');
+    }
+}
+
+async function deleteWatchlist(id) {
+    if (!confirm('Are you sure? This will delete the entire watchlist and all movies in it.')) return;
+
+    const response = await fetch(`/api/watchlists/${id}/`, {
+        method: 'DELETE',
+        credentials: 'same-origin'
+    });
+
+    if (response.ok) {
+        if (activeWatchlistId === id) closeWatchlistView();
+        loadWatchlists();
+    } else {
+        const data = await response.json();
+        alert('Error: ' + (data.error || 'Could not delete watchlist'));
+    }
+}
+
+function showRenameModal(id, currentName) {
+    let modalOverlay = document.getElementById('rename-modal');
+    if (!modalOverlay) {
+        modalOverlay = document.createElement('div');
+        modalOverlay.id = 'rename-modal';
+        modalOverlay.className = 'modal-overlay';
+        document.body.appendChild(modalOverlay);
+    }
+
+    modalOverlay.innerHTML = `
+        <div class="modal-content">
+            <div class="modal-header">Rename Watchlist</div>
+            <input type="text" id="rename-input" class="modal-input"
+                   value="${currentName}" placeholder="Enter new name"
+                   onkeypress="if(event.key==='Enter') saveRename(${id})">
+            <div class="modal-buttons">
+                <button class="modal-btn modal-btn-cancel" onclick="closeRenameModal()">Cancel</button>
+                <button class="modal-btn modal-btn-save" onclick="saveRename(${id})">Save</button>
+            </div>
+        </div>
+    `;
+
+    modalOverlay.classList.add('active');
+    document.getElementById('rename-input').focus();
+    document.getElementById('rename-input').select();
+}
+
+function closeRenameModal() {
+    const modal = document.getElementById('rename-modal');
+    if (modal) modal.classList.remove('active');
+}
+
+async function saveRename(id) {
+    const newName = document.getElementById('rename-input').value.trim();
+
+    if (!newName) {
+        alert('Watchlist name cannot be empty');
+        return;
+    }
+
+    const response = await fetch(`/api/watchlists/${id}/`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName })
+    });
+
+    if (response.ok) {
+        closeRenameModal();
+        await loadWatchlists();
+    } else {
+        const data = await response.json();
+        alert('Error: ' + (data.error || 'Could not update watchlist'));
+    }
+}
+
+document.addEventListener('click', function (event) {
+    const modal = document.getElementById('rename-modal');
+    if (modal && event.target === modal) closeRenameModal();
+});
+</script>
