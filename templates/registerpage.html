@@ -1,182 +1,312 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CineList Register</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineList Register</title>
 
-<style>
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    height: 100vh;
-    overflow: hidden;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-/* Background poster grid */
-.background {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 5px;
-    z-index: 0;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: white;
+      overflow: hidden;
+      background: #000;
+    }
 
-.background img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.4;
-}
+    .background {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      z-index: 0;
+    }
 
-/* Dark overlay */
-.overlay {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    background: rgba(0,0,0,0.75);
-    z-index: 1;
-}
+    .background img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.45;
+      filter: none;
+    }
 
-/* Form container */
-.container {
-    position: relative;
-    z-index: 2;
-    background: rgba(0,0,0,0.85);
-    padding: 35px;
-    border-radius: 12px;
-    width: 340px;
-    text-align: center;
-    color: white;
-    box-shadow: 0 0 30px rgba(0,0,0,0.8);
-    margin: auto;
-    top: 50%;
-    transform: translateY(-50%);
-}
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1;
+    }
 
-h2 {
-    color: #e50914;
-    margin-bottom: 20px;
-}
+    .page {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
 
-/* Inputs */
-input {
-    width: 100%;
-    padding: 12px;
-    margin: 10px 0;
-    border: none;
-    border-radius: 6px;
-    background: #333;
-    color: white;
-}
+    .container {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(17, 17, 17, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
 
-/* Button */
-button {
-    width: 100%;
-    padding: 12px;
-    background: #e50914;
-    border: none;
-    border-radius: 6px;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-}
+    h2 {
+      margin: 0 0 8px;
+      text-align: center;
+      color: #e50914;
+      font-size: 28px;
+    }
 
-button:hover {
-    background: #ff1f1f;
-}
+    .subtitle {
+      margin: 0 0 24px;
+      text-align: center;
+      color: #cfcfcf;
+      font-size: 14px;
+      line-height: 1.5;
+    }
 
-a {
-    color: #bbb;
-    text-decoration: none;
-}
-</style>
+    .form-group {
+      margin-bottom: 14px;
+    }
 
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: #f2f2f2;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input::placeholder {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    input:focus {
+      border-color: #e50914;
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.18);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px 14px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 10px;
+      background: #e50914;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      background: #ff1f1f;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .error-message,
+    .success-message {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .error-message {
+      background: rgba(255, 59, 59, 0.16);
+      color: #ffd4d4;
+    }
+
+    .success-message {
+      background: rgba(46, 204, 113, 0.16);
+      color: #d7ffe7;
+    }
+
+    .footer-text {
+      margin-top: 18px;
+      text-align: center;
+      color: #c8c8c8;
+      font-size: 14px;
+    }
+
+    .footer-text a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .footer-text a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 900px) {
+      .background {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        overflow: auto;
+      }
+
+      .background {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .container {
+        padding: 24px 20px;
+      }
+
+      h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
 </head>
-
 <body>
+  <div class="background">
+    <img src="https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/9Gtg2DzBhmYamXBS1hKAhiwbBKS.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/8rpDcsfLJypbO6vREc0547VKqEv.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/yXNVcG0C7Oymg9F9ecXa9MWVwj8.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/9Gtg2DzBhmYamXBS1hKAhiwbBKS.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/8rpDcsfLJypbO6vREc0547VKqEv.jpg" alt="Movie poster" />
+    <img src="https://image.tmdb.org/t/p/w500/yXNVcG0C7Oymg9F9ecXa9MWVwj8.jpg" alt="Movie poster" />
+  </div>
 
-<!-- Movie Posters Background -->
-<div class="background">
-    <!-- Hollywood -->
-    <img src="https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg">
+  <div class="overlay"></div>
 
-    <!-- Bollywood -->
-    <img src="https://image.tmdb.org/t/p/w500/9Gtg2DzBhmYamXBS1hKAhiwbBKS.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg">
+  <div class="page">
+    <div class="container">
+      <h2>🎬 CineList Register</h2>
+      <p class="subtitle">Create your account and start building your movie watchlist.</p>
 
-    <!-- South Indian -->
-    <img src="https://image.tmdb.org/t/p/w500/8rpDcsfLJypbO6vREc0547VKqEv.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/yXNVcG0C7Oymg9F9ecXa9MWVwj8.jpg">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Name" required />
+      </div>
 
-    <!-- Repeat for grid -->
-    <img src="https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/rAiYTfKGqDCRIIqo664sY9XZIvQ.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/9Gtg2DzBhmYamXBS1hKAhiwbBKS.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/t6HIqrRAclMCA60NsSmeqe9RmNV.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/8rpDcsfLJypbO6vREc0547VKqEv.jpg">
-    <img src="https://image.tmdb.org/t/p/w500/yXNVcG0C7Oymg9F9ecXa9MWVwj8.jpg">
-</div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="example@gmail.com" required />
+      </div>
 
-<!-- Overlay -->
-<div class="overlay"></div>
+      <div class="form-group">
+        <label for="password">New Password</label>
+        <input type="password" id="password" placeholder="Enter a password" required />
+      </div>
 
-<!-- Form -->
-<div class="container">
-    <h2>🎬 CineList Register</h2>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" placeholder="Re-enter your password" required />
+      </div>
 
-    <input type="text" id="username" placeholder="Username / Email" required>
-    <input type="text" id="email" placeholder="Email" required>
-    <input type="password" id="password" placeholder="New Password" required>
-    <input type="password" id="confirm_password" placeholder="Confirm Password" required>
+      <button onclick="handleRegister()">Register</button>
 
-    <button onclick="handleRegister()">Register</button>
+      <div id="errorBox" class="error-message"></div>
+      <div id="successBox" class="success-message"></div>
 
-    <p>Already have an account? <a href="/login/">Login</a></p>
-</div>
+      <p class="footer-text">
+        Already have an account? <a href="/login/">Login</a>
+      </p>
+    </div>
+  </div>
 
-<script>
-async function handleRegister() {
-    const username = document.getElementById('username').value;
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    const confirmPassword = document.getElementById('confirm_password').value;
+  <script>
+    async function handleRegister() {
+      const username = document.getElementById('username').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm_password').value;
 
-    // Validate input
-    if (!username || !email || !password || !confirmPassword) {
-        alert('Please fill in all fields');
+      const errorBox = document.getElementById('errorBox');
+      const successBox = document.getElementById('successBox');
+
+      errorBox.style.display = 'none';
+      successBox.style.display = 'none';
+      errorBox.textContent = '';
+      successBox.textContent = '';
+
+      if (!username || !email || !password || !confirmPassword) {
+        errorBox.textContent = 'Please fill in all fields.';
+        errorBox.style.display = 'block';
         return;
-    }
+      }
 
-    if (password !== confirmPassword) {
-        alert('Passwords do not match');
+      if (password !== confirmPassword) {
+        errorBox.textContent = 'Passwords do not match.';
+        errorBox.style.display = 'block';
         return;
-    }
+      }
 
-    if (password.length < 6) {
-        alert('Password must be at least 6 characters long');
+      if (password.length < 6) {
+        errorBox.textContent = 'Password must be at least 6 characters long.';
+        errorBox.style.display = 'block';
         return;
+      }
+
+      try {
+        const response = await fetch('/api/register/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          successBox.textContent = 'Account created successfully. Redirecting to login...';
+          successBox.style.display = 'block';
+
+          setTimeout(() => {
+            window.location.href = '/login/';
+          }, 1200);
+        } else {
+          errorBox.textContent = data.error || 'Registration failed.';
+          errorBox.style.display = 'block';
+        }
+      } catch (error) {
+        errorBox.textContent = 'Something went wrong. Please try again.';
+        errorBox.style.display = 'block';
+      }
     }
-
-    const response = await fetch('/api/register/', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ username, email, password })
-    });
-
-    const data = await response.json();
-
-    if (response.ok) {
-        alert('Account created! Please login.');
-        window.location.href = '/login/';
-    } else {
-        alert(data.error || 'Registration failed');
-    }
-}
-</script>
-
+  </script>
 </body>
 </html>

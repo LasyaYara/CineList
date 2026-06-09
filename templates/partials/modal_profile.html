@@ -1,0 +1,165 @@
+<!-- ===================== PROFILE MODAL ===================== -->
+
+<style>
+#profileModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    justify-content: center;
+    align-items: center;
+    z-index: 5000;
+}
+
+.profile-box {
+    width: 420px;
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 18px;
+    position: relative;
+}
+
+.profile-box h2 {
+    margin-bottom: 20px;
+}
+
+.profile-box input {
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.close-btn {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 22px;
+    cursor: pointer;
+}
+</style>
+
+<div id="profileModal">
+
+    <div class="profile-box">
+
+        <span class="close-btn" onclick="closeProfile()">✖</span>
+
+        <h2>Update Profile</h2>
+
+        <input type="text"      id="newUsername" placeholder="New Username">
+        <input type="email"     id="newEmail"    placeholder="New Email">
+        <input type="password"  id="newPassword" placeholder="New Password">
+
+        <label>Profile Photo</label><br><br>
+        <input type="file" id="profilePhoto"><br><br>
+
+        <label>Wallpaper</label><br><br>
+        <input type="file" id="wallpaperPhoto"><br><br>
+
+        <button class="save-btn" style="width:100%;" onclick="updateProfile()">
+            Save Changes
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+/* ── PROFILE MODAL ── */
+
+function openProfile() {
+    loadProfileInfo();
+    document.getElementById('profileModal').style.display = 'flex';
+}
+
+function closeProfile() {
+    document.getElementById('profileModal').style.display = 'none';
+}
+
+function loadProfileInfo() {
+    document.getElementById('newUsername').value = localStorage.getItem('username') || '';
+    document.getElementById('newEmail').value    = localStorage.getItem('email')    || '';
+    document.getElementById('newPassword').value = '';
+}
+
+/* ── UPDATE PROFILE ── */
+
+async function updateProfile() {
+    const username = document.getElementById('newUsername').value.trim();
+    const email    = document.getElementById('newEmail').value.trim();
+    const password = document.getElementById('newPassword').value;
+    const user_id  = localStorage.getItem('user_id');
+
+    if (!username && !email && !password) {
+        alert('Enter at least one field to update');
+        return;
+    }
+
+    let profileUpdated = false;
+
+    try {
+        const response = await fetch('/api/profile/update/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                user_id:  user_id,
+                username: username || null,
+                email:    email    || null,
+                password: password || null
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert('Error: ' + (data.error || 'Failed to update profile'));
+            return;
+        }
+
+        if (data.username) {
+            localStorage.setItem('username', data.username);
+            document.getElementById('sidebar-username').innerText = data.first_name || data.username;
+            document.getElementById('topbar-username').innerText  = 'Welcome, ' + (data.first_name || data.username);
+        }
+        if (data.email)      localStorage.setItem('email',      data.email);
+        if (data.first_name) localStorage.setItem('first_name', data.first_name);
+
+        profileUpdated = true;
+
+    } catch (error) {
+        console.error('Profile update error:', error);
+        alert('Network error: ' + error.message);
+        return;  // stop here — don't process files if the request failed
+    }
+
+    // Only process files if the profile update succeeded
+    if (!profileUpdated) return;
+
+    const profilePhoto   = document.getElementById('profilePhoto').files[0];
+    const wallpaperPhoto = document.getElementById('wallpaperPhoto').files[0];
+
+    if (profilePhoto) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('profile-preview').src = e.target.result;
+            localStorage.setItem('profilePhoto', e.target.result);
+        };
+        reader.readAsDataURL(profilePhoto);
+    }
+
+    if (wallpaperPhoto) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.body.style.background          = `linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.85)), url('${e.target.result}')`;
+            document.body.style.backgroundSize      = 'cover';
+            document.body.style.backgroundAttachment = 'fixed';
+            document.body.style.backgroundPosition  = 'center';
+            localStorage.setItem('wallpaper', e.target.result);
+        };
+        reader.readAsDataURL(wallpaperPhoto);
+    }
+
+    alert('Profile updated successfully!');
+    closeProfile();
+}
+</script>

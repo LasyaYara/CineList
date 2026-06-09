@@ -1,0 +1,57 @@
+<!-- ===================== CREATE SECTION ===================== -->
+
+<style>
+.create-box {
+    width: 350px;
+    background: rgba(30, 41, 59, 0.92);
+    padding: 25px;
+    border-radius: 16px;
+    backdrop-filter: blur(10px);
+}
+</style>
+
+<div id="create" class="section">
+
+    <h1 style="margin-bottom:20px;">Create Watchlist</h1>
+
+    <div class="create-box">
+
+        <input id="wlName" placeholder="Watchlist Name">
+
+        <button class="save-btn"
+                style="width:100%; margin-top:10px;"
+                onclick="createWatchlist()">
+            Create Watchlist
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+async function createWatchlist() {
+    const name = document.getElementById('wlName').value.trim();
+
+    if (!name) {
+        alert('Enter watchlist name');
+        return;
+    }
+
+    const response = await fetch('/api/watchlists/create/', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+    });
+
+    if (response.ok) {
+        document.getElementById('wlName').value = '';
+        await loadWatchlists();
+        showSection('watchlist');   // take user to their watchlists
+    } else {
+        const error = await response.json();
+        alert('Error: ' + (error.error || 'Could not create watchlist'));
+        console.error('Watchlist creation error:', error);
+    }
+}
+</script>
